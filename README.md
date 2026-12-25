@@ -6,7 +6,7 @@ Agent memory as a **capability**, fully separate from Front Desk. A dedicated
 never holds a DB credential. This is the **`bd memories` replacement** for retiring
 beads (bounded-systems/prx#1008), kept deliberately orthogonal to the scheduling board.
 
-## Surface (VerbSpec → CLI + MCP)
+## Surface (VerbSpec → CLI)
 
 ```sh
 node scripts/memory.ts remember --agent prx --key submit/base-ref --value "…" --tags bug,submit
@@ -19,7 +19,7 @@ node scripts/memory.ts list     --agent prx
 
 Its own Dolt DB + `dolt sql-server` (MySQL protocol), **separate from the board
 mirror**. `docker/dolt-server/` is the image; `MEMORY_DOLT_*` env points the verbs
-at it. Versioned: `dolt diff` shows how a memory evolved.
+at it.
 
 ## The `memory` door
 
