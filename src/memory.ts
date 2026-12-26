@@ -82,12 +82,20 @@ export async function list(agent: string): Promise<Memory[]> {
   });
 }
 
+/**
+ * Escape LIKE's special characters so `s` matches as plain text. The escape
+ * character is a backslash; the search query names it with ESCAPE '\\'.
+ */
+export function escapeLike(s: string): string {
+  return s.replace(/[\\%_]/g, (c) => "\\" + c);
+}
+
 /** Substring search over key / value / tags for an agent (exact-key store; LIKE recall). */
 export async function search(agent: string, query: string): Promise<Memory[]> {
   return withConn(async (q) => {
-    const like = `%${query}%`;
+    const like = `%${escapeLike(query)}%`;
     const rows = (await q(
-      "SELECT agent, mkey, value, tags, updated_at FROM memories WHERE agent=? AND (mkey LIKE ? OR value LIKE ? OR tags LIKE ?) ORDER BY updated_at DESC",
+      "SELECT agent, mkey, value, tags, updated_at FROM memories WHERE agent=? AND (mkey LIKE ? ESCAPE '\\\\' OR value LIKE ? ESCAPE '\\\\' OR tags LIKE ? ESCAPE '\\\\') ORDER BY updated_at DESC",
       [agent, like, like, like],
     )) as never[];
     return rows.map(toMemory);
